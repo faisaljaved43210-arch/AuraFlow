@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">AuraFlow</string>
+    <string name="tagline">Share Your World.</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_reels">Reels</string>
+    <string name="nav_profile">Profile</string>
+    <string name="notifications_title">Activity</string>
+    <string name="admin_dashboard_title">Admin Console</string>
+    <string name="auth_security_note">Secured with Google Sign-In. Email/password auth and cloud file storage can be enabled in the Firebase console.</string>
+</resources>
