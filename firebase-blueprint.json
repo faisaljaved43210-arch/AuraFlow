@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public non-PII profile information for creators and users on AuraFlow.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the profile owner." },
+        "username": { "type": "string", "description": "Unique lowercase handle (3-24 chars)." },
+        "displayName": { "type": "string", "description": "Public display name (1-50 chars)." },
+        "bio": { "type": "string", "description": "Short biography (0-180 chars)." },
+        "avatarData": { "type": "string", "description": "Optional Base64 JPEG data URI or HTTPS avatar URL." },
+        "coverData": { "type": "string", "description": "Optional Base64 JPEG data URI or HTTPS cover URL." },
+        "accountPrivacy": { "type": "string", "enum": ["public", "private"], "description": "Account visibility preference." },
+        "accountType": { "type": "string", "enum": ["personal", "creator", "business"], "description": "Account category." },
+        "businessCategory": { "type": "string", "description": "Optional business/creator category label." },
+        "contactInfo": { "type": "string", "description": "Optional public business/creator contact info." },
+        "visibility": { "type": "string", "enum": ["public"], "description": "Always public for discovery queries." },
+        "followersCount": { "type": "integer", "description": "Aggregate follower count." },
+        "followingCount": { "type": "integer", "description": "Aggregate following count." },
+        "postsCount": { "type": "integer", "description": "Aggregate published posts count." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "username", "displayName", "bio", "visibility", "followersCount", "followingCount", "postsCount", "createdAt", "updatedAt"]
+    },
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Private PII and account preference record accessible only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "email": { "type": "string", "description": "Verified account email address." },
+        "username": { "type": "string", "description": "Current lowercase handle." },
+        "notificationsEnabled": { "type": "boolean", "description": "User preference for activity notifications." },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"], "description": "Moderation account state." },
+        "dateOfBirth": { "type": "string", "description": "Optional date of birth string." },
+        "accountPrivacy": { "type": "string", "enum": ["public", "private"], "description": "Account privacy setting." },
+        "pauseAllNotifications": { "type": "boolean", "description": "Master pause switch that keeps individual notification flags intact." },
+        "notifyLikes": { "type": "boolean", "description": "Notify on likes." },
+        "notifyComments": { "type": "boolean", "description": "Notify on comments." },
+        "notifyFollowers": { "type": "boolean", "description": "Notify on new followers." },
+        "notifyDirectMessages": { "type": "boolean", "description": "Notify on direct messages." },
+        "notifyStoryReplies": { "type": "boolean", "description": "Notify on story replies." },
+        "notifyLiveVideos": { "type": "boolean", "description": "Notify on live videos." },
+        "twoFactorEnabled": { "type": "boolean", "description": "Honest MFA status flag." },
+        "savedLoginEnabled": { "type": "boolean", "description": "Controls Credential Manager auto sign-in." },
+        "messageRequestsPolicy": { "type": "string", "enum": ["everyone", "following", "none"], "description": "Who can send message requests." },
+        "tagsPolicy": { "type": "string", "enum": ["everyone", "following", "none"], "description": "Who can tag the user." },
+        "mentionsPolicy": { "type": "string", "enum": ["everyone", "following", "none"], "description": "Who can mention the user." },
+        "uploadHighestQuality": { "type": "boolean", "description": "Prefer higher quality compression when uploading." },
+        "dataSaver": { "type": "boolean", "description": "Downsample media and suppress video autoplay." },
+        "themeMode": { "type": "string", "enum": ["dark", "light"], "description": "Preferred UI appearance mode." },
+        "accountType": { "type": "string", "enum": ["personal", "creator", "business"], "description": "Account category." },
+        "businessCategory": { "type": "string", "description": "Optional business/creator category label." },
+        "contactInfo": { "type": "string", "description": "Optional contact info." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "email", "username", "notificationsEnabled", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Uniqueness reservation mapping normalized username document ID to owner UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Photo post or vertical short-video reel published on AuraFlow.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Firebase Auth UID of the creator." },
+        "authorUsername": { "type": "string", "description": "Denormalized creator handle." },
+        "authorDisplayName": { "type": "string", "description": "Denormalized creator display name." },
+        "authorAvatarData": { "type": "string", "description": "Optional denormalized creator avatar." },
+        "mediaType": { "type": "string", "enum": ["photo", "video"], "description": "Photo or video asset type." },
+        "contentKind": { "type": "string", "enum": ["post", "reel"], "description": "Feed post or vertical short reel." },
+        "mediaUrl": { "type": "string", "description": "Compact Base64 JPEG data URI or HTTPS/local video URI." },
+        "thumbnailData": { "type": "string", "description": "Optional Base64 JPEG video thumbnail frame." },
+        "caption": { "type": "string", "description": "Post caption text (0-500 chars)." },
+        "hashtags": { "type": "array", "description": "Normalized hashtags list (max 15)." },
+        "category": { "type": "string", "enum": ["For You", "Art", "Travel", "Tech", "Lifestyle", "Music", "Fitness", "Food"], "description": "Discovery category." },
+        "visibility": { "type": "string", "enum": ["public", "private", "removed"], "description": "Publicly visible, followers-only private, or moderated/removed by admin." },
+        "likesCount": { "type": "integer", "description": "Aggregate likes count." },
+        "commentsCount": { "type": "integer", "description": "Aggregate comments count." },
+        "sharesCount": { "type": "integer", "description": "Aggregate shares count." },
+        "savesCount": { "type": "integer", "description": "Aggregate saves count." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["authorId", "authorUsername", "authorDisplayName", "mediaType", "contentKind", "mediaUrl", "caption", "hashtags", "category", "visibility", "likesCount", "commentsCount", "sharesCount", "savesCount", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Per-user like edge inside a post subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user who liked the post." },
+        "postId": { "type": "string", "description": "ID of the liked post." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment on a post or reel.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "Parent post document ID." },
+        "authorId": { "type": "string", "description": "UID of the commenter." },
+        "authorUsername": { "type": "string", "description": "Denormalized handle of the commenter." },
+        "authorAvatarData": { "type": "string", "description": "Optional avatar data URI or URL." },
+        "text": { "type": "string", "description": "Comment text (1-300 chars)." },
+        "visibility": { "type": "string", "enum": ["public", "removed"], "description": "Public or moderated." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["postId", "authorId", "authorUsername", "text", "visibility", "createdAt"]
+    },
+    "SavedPost": {
+      "title": "SavedPost",
+      "description": "User bookmark referencing a saved post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "postId": { "type": "string", "description": "Saved post document ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Directed follow relationship edge keyed as followerId_followingId.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "description": "UID of the follower." },
+        "followingId": { "type": "string", "description": "UID of the followed creator." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["followerId", "followingId", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Activity notification scoped under recipient user.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "description": "UID of the notified user." },
+        "actorId": { "type": "string", "description": "UID of the user who triggered the event." },
+        "actorUsername": { "type": "string", "description": "Denormalized handle of the actor." },
+        "actorAvatarData": { "type": "string", "description": "Optional avatar data URI or URL." },
+        "type": { "type": "string", "enum": ["like", "comment", "follow"], "description": "Notification type." },
+        "postId": { "type": "string", "description": "Optional related post ID." },
+        "message": { "type": "string", "description": "Readable activity summary (1-160 chars)." },
+        "seen": { "type": "boolean", "description": "Whether the recipient has viewed this notification." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["recipientId", "actorId", "actorUsername", "type", "message", "seen", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report submitted by a user and reviewed by admins.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "description": "UID of the reporting user." },
+        "targetType": { "type": "string", "enum": ["post", "user", "comment"], "description": "Reported entity type." },
+        "targetId": { "type": "string", "description": "Document ID of the reported entity." },
+        "targetLabel": { "type": "string", "description": "Short label or caption preview." },
+        "reason": { "type": "string", "description": "Report reason (1-200 chars)." },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"], "description": "Moderation status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["reporterId", "targetType", "targetId", "targetLabel", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1:1 direct message conversation thread keyed by sorted participant UIDs.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array", "description": "Exactly two Firebase Auth UIDs in the thread." },
+        "lastMessageText": { "type": "string", "description": "Preview of the latest message (0-300 chars)." },
+        "lastSenderId": { "type": "string", "description": "UID of the latest message sender." },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["participantIds", "lastMessageText", "lastSenderId", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Individual chat message inside a direct message conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "description": "Parent conversation document ID." },
+        "senderId": { "type": "string", "description": "UID of the message sender." },
+        "participantIds": { "type": "array", "description": "Denormalized participant UIDs for rule-safe queries." },
+        "text": { "type": "string", "description": "Message body (1-600 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["conversationId", "senderId", "participantIds", "text", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Owner-isolated record of a user blocked from interacting or appearing in feeds.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "UID of the user who applied the block." },
+        "blockedUserId": { "type": "string", "description": "UID of the blocked account." },
+        "blockedUsername": { "type": "string", "description": "Snapshot username of the blocked account." },
+        "blockedDisplayName": { "type": "string", "description": "Snapshot display name of the blocked account." },
+        "blockedAvatarData": { "type": "string", "description": "Optional avatar data URI or URL." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerId", "blockedUserId", "blockedUsername", "blockedDisplayName", "createdAt"]
+    },
+    "DeviceSession": {
+      "title": "DeviceSession",
+      "description": "Owner-isolated device session metadata (zero passwords or tokens).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "deviceName": { "type": "string", "description": "Readable device model label." },
+        "platform": { "type": "string", "description": "Operating system platform label." },
+        "revoked": { "type": "boolean", "description": "Whether the session has been signed out remotely." },
+        "lastActiveAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "deviceName", "platform", "revoked", "lastActiveAt", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public creator profiles without PII."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "Private user account records and PII."
+    },
+    "/users/{userId}/saved_posts/{postId}": {
+      "schema": { "$ref": "#/entities/SavedPost" },
+      "description": "Bookmarked post IDs owned by userId."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Activity notifications for userId."
+    },
+    "/users/{userId}/blocked_users/{blockedUserId}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Blocked accounts managed by userId."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/DeviceSession" },
+      "description": "Device login activity sessions owned by userId."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Unique lowercase username claims."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Published photo posts and vertical short-video reels."
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Per-user like markers for posts."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Public comments on posts and reels."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "Directed follow edges keyed as followerId_followingId."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "User-submitted moderation reports."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 1:1 direct message conversations."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Messages inside private 1:1 direct message conversations."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "AuraFlow",
+  "description": "Share Your World. A modern social media platform for photo feeds, vertical reels, discovery, and community moderation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
